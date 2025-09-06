@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Trend - Accelerating Ambition in Digital Marketing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --bg-tertiary: #f3f4f6;
+            --bg-hero: #111827;
+            --text-primary: #111827;
+            --text-secondary: #374151;
+            --text-tertiary: #6b7280;
+            --text-inverted: #ffffff;
+            --accent: #2563EB;
+            --accent-hover: #1D4ED8;
+            --border-color: #e5e7eb;
+            --header-bg: rgba(255, 255, 255, 0.95);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --cursor-color: #2563EB;
+        }
+
+        html.dark {
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --bg-tertiary: #374151;
+            --bg-hero: #111827;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --text-tertiary: #9ca3af;
+            --text-inverted: #111827;
+            --accent: #3B82F6;
+            --accent-hover: #60A5FA;
+            --border-color: #4b5563;
+            --header-bg: rgba(31, 41, 55, 0.95);
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --cursor-color: #3B82F6;
+        }
+        
+        body, html {
+            font-family: 'Inter', sans-serif;
+            cursor: none;
+            height: 100%;
+            overflow: hidden;
+            margin: 0;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        #fullpage-container {
+            height: 100%;
+            transition: transform 1s cubic-bezier(0.86, 0, 0.07, 1);
+            will-change: transform;
+        }
+
+        .section {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 0 1.5rem;
+            background-color: var(--bg-primary);
+        }
+
+        /* -- Custom Cursor -- */
+        #cursor-dot, #cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out, opacity 0.2s ease-out;
+            z-index: 10000;
+        }
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--cursor-color);
+        }
+        #cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--cursor-color);
+            opacity: 0.5;
+            transition: transform 0.2s ease-out, opacity 0.2s ease-out, width 0.2s ease-out, height 0.2s ease-out;
+        }
+        #cursor-outline.hover {
+            transform: translate(-50%, -50%) scale(1.5);
+            opacity: 0.8;
+        }
+        
+        /* -- Testimonial Slider -- */
+        .testimonial-slide { display: none; opacity: 0; transition: opacity 0.5s ease-in-out; }
+        .testimonial-slide.active { display: block; opacity: 1; }
+
+        /* -- Section Content Animation -- */
+        .section .container { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out 0.4s, transform 0.8s ease-out 0.4s; }
+        .section.active .container { opacity: 1; transform: translateY(0); }
+
+        /* -- Navigation Active State -- */
+        .nav-link.active { color: var(--accent); position: relative; }
+        .nav-link.active::after { content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; background-color: var(--accent); border-radius: 50%; }
+        
+        /* -- Header Scroll Effect -- */
+        .header-scrolled { background-color: var(--header-bg); box-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color); }
+        
+        /* -- Side Navigation Dots -- */
+        #side-nav { position: fixed; top: 50%; right: 20px; transform: translateY(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 15px; }
+        .side-dot { width: 12px; height: 12px; background-color: rgba(0, 0, 0, 0.2); border: 2px solid transparent; border-radius: 50%; cursor: pointer; transition: all 0.3s ease; }
+        html.dark .side-dot { background-color: rgba(255, 255, 255, 0.2); }
+        .side-dot.active { background-color: var(--accent); transform: scale(1.2); border-color: rgba(255, 255, 255, 0.5); }
+
+        /* -- Gradient Button -- */
+        .btn-gradient { background-image: linear-gradient(to right, #3B82F6, #2563EB); transition: all 0.3s ease; }
+        .btn-gradient:hover { box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4), 0 4px 6px -2px rgba(59, 130, 246, 0.2); transform: translateY(-2px); }
+
+        /* -- New Animations & Interactions -- */
+        @keyframes hero-gradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .hero-bg { position: relative; background-color: var(--bg-hero); background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.3), transparent 40%), radial-gradient(circle at bottom left, rgba(37, 99, 235, 0.3), transparent 50%), linear-gradient(to right, #111827, #1f2937, #111827); background-size: 200% 200%; animation: hero-gradient 15s ease infinite; overflow: hidden; }
+        #particle-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        .hero-content { position: relative; z-index: 1; }
+
+        /* -- Service Icon Animation -- */
+        .service-icon-container { position: relative; z-index: 1; }
+        .service-icon-container::before { content: ''; position: absolute; z-index: -1; inset: -5px; border-radius: 9999px; background: conic-gradient(from 90deg at 40% -25%, #ffd700, #ff4d4d, #00c2ff, #3bff3b, #ffd700); animation: service-icon-spin 4s linear infinite; opacity: 0; transition: opacity 0.3s ease-in-out; }
+        .service-card:hover .service-icon-container::before { opacity: 1; }
+        @keyframes service-icon-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .team-card .team-photo-container { position: relative; overflow: hidden; border-radius: 9999px; }
+        .team-card:hover img { transform: scale(1.1); }
+        .team-card img { transition: transform 0.4s ease; }
+        .team-card .team-socials { opacity: 0; transition: opacity 0.4s ease; }
+        .team-card:hover .team-socials { opacity: 1; }
+        
+        /* -- Blog Flashcard Effect -- */
+        .flip-card { background-color: transparent; width: 100%; height: 350px; perspective: 1000px; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s; transform-style: preserve-3d; }
+        .flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; flex-direction: column; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color); }
+        .flip-card-front { background-color: var(--bg-primary); }
+        .flip-card-back { background-color: var(--accent); color: white; transform: rotateY(180deg); justify-content: center; padding: 20px; }
+        
+        /* -- Infinite Logo Scroller -- */
+        .logo-scroller { overflow: hidden; mask-image: linear-gradient(to right, transparent, white 20%, white 80%, transparent); }
+        .logo-scroller-inner { display: flex; width: fit-content; animation: scroll 30s linear infinite; }
+        @keyframes scroll { to { transform: translateX(calc(-50%)); } }
+        .logo-scroller-inner img { height: 2.5rem; margin: 0 2rem; filter: grayscale(100%) opacity(0.6); transition: filter 0.3s ease; }
+        .logo-scroller-inner img:hover { filter: grayscale(0%) opacity(1); }
+        html.dark .logo-scroller-inner img { filter: grayscale(100%) invert(1) opacity(0.6); }
+        html.dark .logo-scroller-inner img:hover { filter: grayscale(0%) invert(0) opacity(1); }
+
+
+        /* -- Floating Label Form -- */
+        .form-group { position: relative; margin-bottom: 1.5rem; }
+        .form-input { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 0.5rem; background-color: var(--bg-primary); transition: border-color 0.3s ease; color: var(--text-primary); }
+        .form-label { position: absolute; left: 10px; top: 10px; color: var(--text-tertiary); pointer-events: none; transition: all 0.2s ease; background-color: var(--bg-secondary); padding: 0 5px; }
+        .form-input:focus + .form-label, .form-input:not(:placeholder-shown) + .form-label { top: -10px; left: 10px; font-size: 0.875rem; color: var(--accent); }
+        .form-input:focus { outline: none; border-color: var(--accent); }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div id="cursor-dot"></div>
+    <div id="cursor-outline"></div>
+
+    <!-- Header & Navigation -->
+    <header id="header" class="bg-transparent text-white fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="#home" class="text-2xl font-bold">
+                    Global<span class="text-blue-500">Trend</span>
+                </a>
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#home" data-target="home" class="nav-link hover:text-blue-400 transition-colors">Home</a>
+                    <a href="#about" data-target="about" class="nav-link hover:text-blue-400 transition-colors">About Us</a>
+                    <a href="#services" data-target="services" class="nav-link hover:text-blue-400 transition-colors">Services</a>
+                    <a href="#case-studies" data-target="case-studies" class="nav-link hover:text-blue-400 transition-colors">Case Studies</a>
+                    <a href="#blog" data-target="blog" class="nav-link hover:text-blue-400 transition-colors">Blog</a>
+                    <a href="#contact" data-target="contact" class="nav-link hover:text-blue-400 transition-colors">Contact</a>
+                </nav>
+                <div class="flex items-center gap-4">
+                    <button id="theme-toggle" class="relative w-12 h-6 rounded-full bg-gray-600/50 flex items-center transition-colors duration-300">
+                        <span id="theme-toggle-indicator" class="absolute left-1 w-4 h-4 rounded-full bg-white transition-transform duration-300"></span>
+                        <svg id="sun-icon" class="w-4 h-4 absolute left-1 text-yellow-300 opacity-100 transition-opacity" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.706-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 14.95a1 1 0 010-1.414l.707-.707a1 1 0 011.414 1.414l-.707.707a1 1 0 01-1.414 0zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+                        <svg id="moon-icon" class="w-4 h-4 absolute right-1 text-gray-400 opacity-0 transition-opacity" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    </button>
+                    <a href="#contact" class="hidden relative overflow-hidden md:inline-block btn-gradient text-white font-semibold px-5 py-2 rounded-lg">
+                        Book a Free Session
+                    </a>
+                    <button id="mobile-menu-button" class="md:hidden">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pt-2 pb-4 border-t" style="border-color: var(--border-color); background-color: var(--header-bg);">
+            <a href="#home" class="block py-2 hover:text-blue-400">Home</a>
+            <a href="#about" class="block py-2 hover:text-blue-400">About Us</a>
+            <a href="#services" class="block py-2 hover:text-blue-400">Services</a>
+            <a href="#case-studies" class="block py-2 hover:text-blue-400">Case Studies</a>
+            <a href="#blog" class="block py-2 hover:text-blue-400">Blog</a>
+            <a href="#contact" class="block py-2 hover:text-blue-400">Contact</a>
+            <a href="#contact" class="block mt-4 w-full text-center btn-gradient text-white font-semibold px-5 py-2 rounded-lg relative overflow-hidden">Book a Free Session</a>
+        </div>
+    </header>
+    
+    <nav id="side-nav"></nav>
+
+    <main id="fullpage-container">
+        <!-- Hero Section -->
+        <section id="home" class="section hero-bg text-white">
+            <canvas id="particle-canvas"></canvas>
+            <div class="container mx-auto text-center hero-content">
+                <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-4 tracking-tight">Accelerating Ambition</h1>
+                <p class="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto mb-8">
+                    We are a results-driven digital marketing agency dedicated to scaling your B2B business. Through targeted SEO, PPC, and web strategies, we turn your ambition into measurable growth.
+                </p>
+                <a href="#contact" class="relative overflow-hidden btn-gradient text-white font-bold py-3 px-8 rounded-lg text-lg inline-block">
+                    Book a Free Strategy Session
+                </a>
+            </div>
+        </section>
+
+        <!-- Service Highlights Section -->
+        <section id="services-highlights" class="section" style="background-color: var(--bg-primary);">
+            <div class="container mx-auto">
+                <div class="text-center mb-12">
+                     <h2 class="text-3xl md:text-4xl font-bold" style="color: var(--text-primary);">Your Complete Digital Growth Toolkit</h2>
+                     <p class="mt-2 max-w-2xl mx-auto" style="color: var(--text-tertiary);">From search visibility to strategic insights, we've got you covered.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Service 1 -->
+                    <div class="service-card text-center p-6 rounded-lg shadow-sm hover:shadow-xl transition-all duration-300" style="background-color: var(--bg-secondary);">
+                        <div class="service-icon-container flex items-center justify-center h-16 w-16 rounded-full text-blue-600 mx-auto mb-4" style="background-color: #DBEAFE;">
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2" style="color: var(--text-primary);">SEO & Google Ads</h3>
+                        <p style="color: var(--text-tertiary);">Dominate search results and drive high-intent traffic directly to your site.</p>
+                    </div>
+                    <!-- Service 2 -->
+                    <div class="service-card text-center p-6 rounded-lg shadow-sm hover:shadow-xl transition-all duration-300" style="background-color: var(--bg-secondary);">
+                        <div class="service-icon-container flex items-center justify-center h-16 w-16 rounded-full text-blue-600 mx-auto mb-4" style="background-color: #DBEAFE;">
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2" style="color: var(--text-primary);">Web Design & Development</h3>
+                        <p style="color: var(--text-tertiary);">We build high-performance websites engineered to grow your business.</p>
+                    </div>
+                    <!-- Service 3 -->
+                    <div class="service-card text-center p-6 rounded-lg shadow-sm hover:shadow-xl transition-all duration-300" style="background-color: var(--bg-secondary);">
+                        <div class="service-icon-container flex items-center justify-center h-16 w-16 rounded-full text-blue-600 mx-auto mb-4" style="background-color: #DBEAFE;">
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2" style="color: var(--text-primary);">Copywriting & Content</h3>
+                        <p style="color: var(--text-tertiary);">Engage your audience with compelling content that informs and converts.</p>
+                    </div>
+                    <!-- Service 4 -->
+                    <div class="service-card text-center p-6 rounded-lg shadow-sm hover:shadow-xl transition-all duration-300" style="background-color: var(--bg-secondary);">
+                        <div class="service-icon-container flex items-center justify-center h-16 w-16 rounded-full text-blue-600 mx-auto mb-4" style="background-color: #DBEAFE;">
+                           <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2" style="color: var(--text-primary);">Strategic Consultancy</h3>
+                        <p style="color: var(--text-tertiary);">Leverage our expertise to build a winning digital strategy that delivers a clear ROI.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Proof Section -->
+        <section class="section" style="background-color: var(--bg-secondary);">
+            <div class="container mx-auto">
+                 <div class="text-center mb-12">
+                     <h2 class="text-3xl md:text-4xl font-bold" style="color: var(--text-primary);">Trusted by Industry Leaders</h2>
+                </div>
+                <div class="logo-scroller">
+                    <div class="logo-scroller-inner">
+                        <img src="https://placehold.co/120x60/f0f0f0/a0a0a0?text=ClientA" alt="Client Logo 1">
+                        <img src="https://placehold.co/120x60/f0f0f0/a0a0a0?text=ClientB" alt="Client Logo 2">
+                        <img src="https://placehold.co/120x60/f0f0f0/a0a0a0?text=ClientC" alt="Client Logo 3">
+                        <img src="https://placehold.co/120x60/f0f0f0/a0a0a0?text=ClientD" alt="Client Logo 4">
+                        <img src="https://placehold.co/120x60/f0f0f0/a0a0a0?text=ClientE" alt="Client Logo 5">
+                        <img src="https://placehold.co/120x60/f0f0f0/a0a0a0?text=ClientF" alt="Client Logo 6">
+                    </div>
+                </div>
+
+                <div class="relative max-w-3xl mx-auto text-center p-8 rounded-xl shadow-lg mt-16" style="background-color: var(--bg-primary);">
+                     <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-600 text-white rounded-full p-3 shadow-lg">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24"><path d="M13 14.725c0-5.141 3.892-10.519 10-11.725l.984 2.126c-2.215.835-4.163 3.742-4.38 5.746 2.491.392 4.396 2.547 4.396 5.149 0 3.182-2.584 4.979-5.199 4.979-3.015 0-5.801-2.305-5.801-6.275zm-13 0c0-5.141 3.892-10.519 10-11.725l.984 2.126c-2.215.835-4.163 3.742-4.38 5.746 2.491.392 4.396 2.547 4.396 5.149 0 3.182-2.584 4.979-5.199 4.979-3.015 0-5.801-2.305-5.801-6.275z"/></svg>
+                    </div>
+                    <div id="testimonial-slider" class="min-h-[180px]">
+                        <div class="testimonial-slide active">
+                            <p class="text-xl italic" style="color: var(--text-secondary);">"Working with Global Trend transformed our online presence. Their data-driven approach led to a <strong>300% increase in qualified leads</strong> in just one quarter. They are true partners in growth."</p>
+                            <p class="mt-4 font-bold" style="color: var(--text-primary);">- Sarah Johnson, CEO of Innovatech</p>
+                        </div>
+                        <div class="testimonial-slide">
+                            <p class="text-xl italic" style="color: var(--text-secondary);">"The new website they built for us is not only stunning but has also improved our conversion rate by <strong>over 50%</strong>. The team is professional, responsive, and incredibly talented."</p>
+                            <p class="mt-4 font-bold" style="color: var(--text-primary);">- Michael Chen, Marketing Director at TechCorp</p>
+                        </div>
+                        <div class="testimonial-slide">
+                            <p class="text-xl italic" style="color: var(--text-secondary);">"Their SEO and Google Ads campaigns have delivered an exceptional ROI. We now rank on the first page for all our target keywords, and our cost-per-acquisition has dropped significantly."</p>
+                            <p class="mt-4 font-bold" style="color: var(--text-primary);">- David Lee, Founder of BuildRight</p>
+                        </div>
+                    </div>
+                     <div class="testimonial-dots flex justify-center space-x-2 mt-6">
+                        <!-- Dots will be inserted here by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Us Section -->
+        <section id="about" class="section" style="background-color: var(--bg-primary);">
+            <div class="container mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-bold mb-4" style="color: var(--text-primary);">We're Not Just an Agency; We're Your Growth Partner.</h2>
+                        <p class="mb-4" style="color: var(--text-tertiary);">Global Trend was founded on a simple but powerful idea: that every ambitious business deserves a digital marketing partner who is as invested in their success as they are.</p>
+                        <p class="mb-6" style="color: var(--text-tertiary);">Based in Bhopal, we are a team of passionate strategists, creatives, and data analysts dedicated to crafting bespoke digital experiences that deliver real, measurable outcomes.</p>
+                        <div class="space-y-4">
+                            <div class="p-4 border-l-4 rounded-r-lg" style="background-color: #DBEAFE; border-color: #3B82F6;">
+                                <h3 class="font-semibold text-lg" style="color: #1E3A8A;">Our Mission</h3>
+                                <p style="color: #1E40AF;">To empower B2B companies by creating and executing intelligent, data-driven digital marketing strategies that generate tangible growth.</p>
+                            </div>
+                             <div class="p-4 border-l-4 rounded-r-lg" style="background-color: #D1FAE5; border-color: #10B981;">
+                                <h3 class="font-semibold text-lg" style="color: #047857;">Our Vision</h3>
+                                <p style="color: #065F46;">To be the most trusted and results-oriented digital marketing agency in India, recognized for our strategic excellence and client commitment.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <img src="https://placehold.co/600x450/3B82F6/FFFFFF?text=Collaboration" alt="Our Team at Global Trend" class="rounded-lg shadow-xl w-full">
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Team Section -->
+        <section id="team" class="section" style="background-color: var(--bg-secondary);">
+            <div class="container mx-auto">
+                <div class="text-center mb-12">
+                     <h2 class="text-3xl md:text-4xl font-bold" style="color: var(--text-primary);">Meet the Experts</h2>
+                     <p class="mt-2 max-w-2xl mx-auto" style="color: var(--text-tertiary);">The passionate minds dedicated to your success.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Team Member Card -->
+                    <div class="team-card text-center">
+                        <div class="team-photo-container w-40 h-40 mx-auto mb-4 shadow-lg">
+                            <img src="https://placehold.co/300x300/E0E7FF/312E81?text=A.K." alt="Team Member Ankit Kumar" class="w-full h-full object-cover">
+                            <div class="team-socials absolute inset-0 bg-black/50 flex items-center justify-center space-x-3">
+                                <a href="#" class="text-white hover:text-blue-400"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold" style="color: var(--text-primary);">Ankit Kumar</h3>
+                        <p class="font-semibold" style="color: var(--accent);">Founder & CEO</p>
+                    </div>
+                     <!-- Team Member Card -->
+                    <div class="team-card text-center">
+                         <div class="team-photo-container w-40 h-40 mx-auto mb-4 shadow-lg">
+                            <img src="https://placehold.co/300x300/DBEAFE/1E3A8A?text=P.S." alt="Team Member Priya Sharma" class="w-full h-full object-cover">
+                            <div class="team-socials absolute inset-0 bg-black/50 flex items-center justify-center space-x-3">
+                                 <a href="#" class="text-white hover:text-blue-400"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold" style="color: var(--text-primary);">Priya Sharma</h3>
+                        <p class="font-semibold" style="color: var(--accent);">Head of Digital Strategy</p>
+                    </div>
+                     <!-- Team Member Card -->
+                    <div class="team-card text-center">
+                         <div class="team-photo-container w-40 h-40 mx-auto mb-4 shadow-lg">
+                            <img src="https://placehold.co/300x300/BFDBFE/1E40AF?text=R.V." alt="Team Member Rohan Verma" class="w-full h-full object-cover">
+                            <div class="team-socials absolute inset-0 bg-black/50 flex items-center justify-center space-x-3">
+                                <a href="#" class="text-white hover:text-blue-400"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold" style="color: var(--text-primary);">Rohan Verma</h3>
+                        <p class="font-semibold" style="color: var(--accent);">Lead Web Developer</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Page Section -->
+        <section id="services" class="section" style="background-color: var(--bg-secondary);">
+             <div class="container mx-auto">
+                 <div class="text-center mb-12">
+                     <h2 class="text-3xl md:text-4xl font-bold" style="color: var(--text-primary);">Digital Solutions to Drive Your Business Forward</h2>
+                     <p class="mt-2 max-w-2xl mx-auto" style="color: var(--text-tertiary);">Our services are designed to work together to create a powerful, cohesive digital presence. Explore our core offerings.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                     <!-- Service Card -->
+                    <div class="service-hub-card rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300" style="background-color: var(--bg-primary);">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary);">Overall Digital Strategy</h3>
+                            <p class="mb-4" style="color: var(--text-tertiary);">A comprehensive, multi-channel approach to building your brand and pipeline online.</p>
+                            <a href="#contact" class="font-semibold" style="color: var(--accent);">Learn More &rarr;</a>
+                        </div>
+                    </div>
+                    <!-- Service Card -->
+                    <div class="service-hub-card rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300" style="background-color: var(--bg-primary);">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary);">SEO & Google Ads</h3>
+                            <p class="mb-4" style="color: var(--text-tertiary);">Capture high-intent customers and maximize your visibility where it matters most.</p>
+                            <a href="#contact" class="font-semibold" style="color: var(--accent);">Learn More &rarr;</a>
+                        </div>
+                    </div>
+                     <!-- Service Card -->
+                    <div class="service-hub-card rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300" style="background-color: var(--bg-primary);">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary);">Web Design & Development</h3>
+                            <p class="mb-4" style="color: var(--text-tertiary);">We build beautiful, fast, and high-performing sites that convert visitors into customers.</p>
+                            <a href="#contact" class="font-semibold" style="color: var(--accent);">Learn More &rarr;</a>
+                        </div>
+                    </div>
+                     <!-- Service Card -->
+                    <div class="service-hub-card rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300" style="background-color: var(--bg-primary);">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary);">Copywriting & Content</h3>
+                            <p class="mb-4" style="color: var(--text-tertiary);">Fuel your marketing with high-quality content that engages and converts your audience.</p>
+                            <a href="#contact" class="font-semibold" style="color: var(--accent);">Learn More &rarr;</a>
+                        </div>
+                    </div>
+                     <!-- Service Card -->
+                    <div class="service-hub-card rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300" style="background-color: var(--bg-primary);">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary);">Consultancy</h3>
+                            <p class="mb-4" style="color: var(--text-tertiary);">Get expert guidance for your in-house marketing team to execute with confidence.</p>
+                            <a href="#contact" class="font-semibold" style="color: var(--accent);">Learn More &rarr;</a>
+                        </div>
+                    </div>
+                     <!-- Service Card -->
+                    <div class="service-hub-card rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300" style="background-color: var(--bg-primary);">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary);">Social Media Marketing</h3>
+                            <p class="mb-4" style="color: var(--text-tertiary);">Build and engage your community on platforms like LinkedIn to drive leads.</p>
+                            <a href="#contact" class="font-semibold" style="color: var(--accent);">Learn More &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+             </div>
+        </section>
+
+        <!-- Case Studies Section -->
+        <section id="case-studies" class="section" style="background-color: var(--bg-primary);">
+             <div class="container mx-auto">
+                <div class="text-center mb-12">
+                     <h2 class="text-3xl md:text-4xl font-bold" style="color: var(--text-primary);">Real Results for Ambitious Brands</h2>
+                     <p class="mt-2 max-w-2xl mx-auto" style="color: var(--text-tertiary);">We believe in transparency and data. Our success is measured by the success of our clients.</p>
+                </div>
+                <div class="rounded-xl shadow-lg p-8 md:p-12" style="background-color: var(--bg-secondary);">
+                     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                         <div class="md:col-span-2">
+                             <h3 class="text-2xl font-bold mb-2" style="color: var(--accent);">CASE STUDY: Innovatech Solutions</h3>
+                             <p class="font-semibold mb-4" style="color: var(--text-secondary);">Industry: B2B SaaS</p>
+                             <div class="space-y-4" style="color: var(--text-tertiary);">
+                                 <p><strong style="color: var(--text-primary);">The Challenge:</strong> Innovatech Solutions had a groundbreaking product but was struggling to generate organic leads and ranked poorly for key industry terms.</p>
+                                 <p><strong style="color: var(--text-primary);">Our Solution:</strong> We developed a comprehensive SEO and content strategy, including in-depth keyword research, technical optimization, and a B2B content plan.</p>
+                             </div>
+                         </div>
+                         <div class="text-center space-y-6">
+                             <div>
+                                 <p class="text-5xl font-extrabold" data-count="450" style="color: var(--accent);">0%</p>
+                                 <p class="text-lg font-semibold" style="color: var(--text-secondary);">Increase in Organic Traffic</p>
+                             </div>
+                             <div>
+                                 <p class="text-5xl font-extrabold" data-count="70" style="color: var(--accent);">0%</p>
+                                 <p class="text-lg font-semibold" style="color: var(--text-secondary);">Increase in Qualified Leads</p>
+                             </div>
+                         </div>
+                     </div>
+                </div>
+             </div>
+        </section>
+
+        <!-- Blog Section -->
+        <section id="blog" class="section" style="background-color: var(--bg-secondary);">
+             <div class="container mx-auto">
+                <div class="text-center mb-12">
+                     <h2 class="text-3xl md:text-4xl font-bold" style="color: var(--text-primary);">Insights from the Global Trend Team</h2>
+                     <p class="mt-2 max-w-2xl mx-auto" style="color: var(--text-tertiary);">Stay ahead of the curve with our latest articles, tips, and industry analysis.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                     <!-- Blog Post -->
+                    <div class="flip-card group">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                               <img src="https://images.unsplash.com/photo-1543286386-713bdd548da4?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="SEO Metrics and Analytics Charts" class="w-full h-2/3 object-cover">
+                               <div class="p-4 flex flex-col justify-center items-center h-1/3">
+                                   <p class="text-sm font-semibold mb-1" style="color: var(--accent);">SEO</p>
+                                   <h3 class="text-xl font-bold" style="color: var(--text-primary);">5 SEO Metrics Every CEO Should Be Tracking</h3>
+                               </div>
+                           </div>
+                           <div class="flip-card-back">
+                                <p class="mb-4">Move beyond basic traffic numbers. Here are the KPIs that actually measure SEO's impact on your bottom line.</p>
+                                <a href="#" class="font-semibold text-white border-b-2 border-white pb-1">Read More &rarr;</a>
+                           </div>
+                        </div>
+                    </div>
+                     <!-- Blog Post -->
+                     <div class="flip-card group">
+                         <div class="flip-card-inner">
+                             <div class="flip-card-front">
+                                <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Team collaborating on a content strategy" class="w-full h-2/3 object-cover">
+                                <div class="p-4 flex flex-col justify-center items-center h-1/3">
+                                     <p class="text-sm font-semibold mb-1" style="color: #4f46e5;">Content Marketing</p>
+                                     <h3 class="text-xl font-bold" style="color: var(--text-primary);">How to Create a B2B Content Strategy</h3>
+                                 </div>
+                            </div>
+                            <div class="flip-card-back bg-indigo-600">
+                                 <p class="mb-4">Learn our step-by-step process for developing content that attracts and converts high-value B2B clients.</p>
+                                 <a href="#" class="font-semibold text-white border-b-2 border-white pb-1">Read More &rarr;</a>
+                            </div>
+                        </div>
+                     </div>
+                     <!-- Blog Post -->
+                     <div class="flip-card group">
+                         <div class="flip-card-inner">
+                             <div class="flip-card-front">
+                                 <img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Social media icons for PPC advertising" class="w-full h-2/3 object-cover">
+                                 <div class="p-4 flex flex-col justify-center items-center h-1/3">
+                                     <p class="text-sm font-semibold mb-1" style="color: #ea580c;">PPC & Google Ads</p>
+                                     <h3 class="text-xl font-bold" style="color: var(--text-primary);">Is Google Ads Worth It for B2B?</h3>
+                                 </div>
+                             </div>
+                             <div class="flip-card-back bg-orange-600">
+                                 <p class="mb-4">We analyze the data to show you the real ROI of PPC for B2B companies and how to maximize your ad spend.</p>
+                                 <a href="#" class="font-semibold text-white border-b-2 border-white pb-1">Read More &rarr;</a>
+                             </div>
+                         </div>
+                     </div>
+                </div>
+             </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section" style="background-color: var(--bg-primary);">
+            <div class="container mx-auto">
+                <div class="text-center mb-12">
+                     <h2 class="text-3xl md:text-4xl font-bold" style="color: var(--text-primary);">Let's Start Building Your Future</h2>
+                     <p class="mt-2 max-w-2xl mx-auto" style="color: var(--text-tertiary);">Ready to accelerate your ambition? Reach out to schedule your free, no-obligation strategy session.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div class="p-8 rounded-lg shadow-md" style="background-color: var(--bg-secondary);">
+                        <h3 class="text-2xl font-bold mb-2" style="color: var(--text-primary);">Contact Form</h3>
+                        <form id="contact-form">
+                            <div class="form-group">
+                                <input type="text" id="name" name="name" class="form-input" placeholder=" " required>
+                                <label for="name" class="form-label">Full Name</label>
+                            </div>
+                             <div class="form-group">
+                                <input type="email" id="email" name="email" class="form-input" placeholder=" " required>
+                                 <label for="email" class="form-label">Work Email</label>
+                            </div>
+                             <div class="form-group">
+                                <textarea id="message" name="message" rows="4" class="form-input" placeholder=" " required></textarea>
+                                <label for="message" class="form-label">Your Message</label>
+                            </div>
+                            <button type="submit" class="w-full relative overflow-hidden btn-gradient text-white font-bold py-3 px-6 rounded-lg">Request My Free Session</button>
+                        </form>
+                        <p id="form-success-message" class="hidden mt-4 text-center text-green-600 font-semibold">Thank you! Your message has been sent. We'll be in touch shortly.</p>
+                    </div>
+                    <div>
+                         <div class="mb-8">
+                            <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary);">Our Office</h3>
+                            <p style="color: var(--text-tertiary);">MP Nagar Zone-II, <br>Bhopal, Madhya Pradesh 462011, India</p>
+                         </div>
+                         <div class="mb-8">
+                            <h3 class="text-xl font-bold mb-2" style="color: var(--text-primary);">Contact Us Directly</h3>
+                            <p style="color: var(--text-tertiary);"><strong>Email:</strong> contact@globaltrend.co.in</p>
+                            <p style="color: var(--text-tertiary);"><strong>Phone:</strong> +91 987 654 3210</p>
+                         </div>
+                         <div class="mb-8 h-64 rounded-lg overflow-hidden shadow-md">
+                             <iframe 
+                                src="https://www.google.com/maps/embed?pb=!1m18!m12!1m3!1d3665.626296180907!2d77.4332506154086!3d23.25686008483569!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x397c4269deb0752b%3A0x1a83a45c7e395438!2sMP%20Nagar%20Zone-II%2C%2C%20Bhopal%2C%20Madhya%20Pradesh%20462011!5e0!3m2!1sen!2sin!4v1662473489816!5m2!1sen!2sin" 
+                                width="100%" 
+                                height="100%" 
+                                style="border:0;" 
+                                allowfullscreen="" 
+                                loading="lazy" 
+                                referrerpolicy="no-referrer-when-downgrade">
+                            </iframe>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer is now a section -->
+        <footer id="footer" class="section bg-gray-800 text-white">
+            <div class="container mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Global<span class="text-blue-500">Trend</span></h3>
+                        <p class="text-gray-400">Accelerating Ambition through data-driven digital marketing.</p>
+                    </div>
+                     <div>
+                        <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+                        <ul class="space-y-2">
+                            <li><a href="#about" class="text-gray-400 hover:text-white">About Us</a></li>
+                            <li><a href="#services" class="text-gray-400 hover:text-white">Services</a></li>
+                            <li><a href="#blog" class="text-gray-400 hover:text-white">Blog</a></li>
+                            <li><a href="#contact" class="text-gray-400 hover:text-white">Contact</a></li>
+                        </ul>
+                    </div>
+                     <div>
+                        <h3 class="text-lg font-semibold mb-4">Services</h3>
+                        <ul class="space-y-2">
+                            <li><a href="#services" class="text-gray-400 hover:text-white">SEO & Google Ads</a></li>
+                            <li><a href="#services" class="text-gray-400 hover:text-white">Web Design</a></li>
+                            <li><a href="#services" class="text-gray-400 hover:text-white">Content Marketing</a></li>
+                            <li><a href="#services" class="text-gray-400 hover:text-white">Consultancy</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Follow Us</h3>
+                        <div class="flex space-x-4">
+                            <a href="#" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+                            <a href="#" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616v.064c0 2.298 1.634 4.212 3.793 4.649-.65.177-1.354.23-2.06.088.606 1.882 2.347 3.268 4.423 3.304-1.716 1.34-3.883 2.023-6.225 2.023-.404 0-.798-.023-1.185-.068 2.212 1.423 4.843 2.253 7.646 2.253 9.177 0 14.207-7.618 14.207-14.207 0-.215-.005-.429-.014-.642.977-.702 1.825-1.576 2.5-2.586z"/></svg></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-8 pt-8 border-t border-gray-700 text-center text-gray-400">
+                    <p>&copy; 2025 Global Trend. All Rights Reserved.</p>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Theme Toggler ---
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeToggleIndicator = document.getElementById('theme-toggle-indicator');
+            const sunIcon = document.getElementById('sun-icon');
+            const moonIcon = document.getElementById('moon-icon');
+            const html = document.documentElement;
+
+            function setTheme(theme) {
+                localStorage.setItem('theme', theme);
+                if (theme === 'dark') {
+                    html.classList.add('dark');
+                    themeToggleIndicator.style.transform = 'translateX(1.5rem)';
+                    sunIcon.style.opacity = '0';
+                    moonIcon.style.opacity = '1';
+                } else {
+                    html.classList.remove('dark');
+                    themeToggleIndicator.style.transform = 'translateX(0)';
+                    sunIcon.style.opacity = '1';
+                    moonIcon.style.opacity = '0';
+                }
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                const currentTheme = localStorage.getItem('theme') || 'light';
+                setTheme(currentTheme === 'light' ? 'dark' : 'light');
+            });
+            
+            // Set initial theme
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme) {
+                setTheme(savedTheme);
+            } else if (prefersDark) {
+                setTheme('dark');
+            } else {
+                setTheme('light');
+            }
+            
+            // --- Full-Page Scrolling ---
+            const container = document.getElementById('fullpage-container');
+            const sections = document.querySelectorAll('.section');
+            const sideNav = document.getElementById('side-nav');
+            let currentSectionIndex = 0;
+            let isScrolling = false;
+            const scrollTimeout = 1000; // Must match CSS transition duration
+            let scrollTimeoutId = null;
+
+            // Create side nav dots
+            sections.forEach((section, index) => {
+                const dot = document.createElement('div');
+                dot.classList.add('side-dot');
+                dot.dataset.index = index;
+                sideNav.appendChild(dot);
+                dot.addEventListener('click', () => goToSection(index));
+            });
+            const sideDots = document.querySelectorAll('.side-dot');
+
+            function handleHeaderStyle(index) {
+                const header = document.getElementById('header');
+                const navLinks = header.querySelectorAll('nav a');
+                const logo = header.querySelector('a:first-child');
+                const menuButton = header.querySelector('#mobile-menu-button');
+
+                if (index > 0) {
+                    header.classList.add('header-scrolled');
+                    header.classList.remove('text-white');
+                    logo.classList.remove('text-white');
+                    navLinks.forEach(l => l.classList.add('text-gray-600'));
+                    if (menuButton) menuButton.classList.remove('text-white');
+                } else {
+                    header.classList.remove('header-scrolled');
+                    header.classList.add('text-white');
+                    logo.classList.add('text-white');
+                    navLinks.forEach(l => l.classList.remove('text-gray-600'));
+                    if (menuButton) menuButton.classList.add('text-white');
+                }
+            }
+
+            function updateActiveNav(index) {
+                document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+                const activeLink = document.querySelector(`.nav-link[href="#${sections[index].id}"]`);
+                if (activeLink) activeLink.classList.add('active');
+                
+                sideDots.forEach(dot => dot.classList.remove('active'));
+                sideDots[index].classList.add('active');
+
+                sections.forEach((s, i) => s.classList.toggle('active', i === index));
+                
+                if (sections[index].id === 'case-studies') {
+                    animateCounters();
+                }
+
+                handleHeaderStyle(index);
+            }
+
+            function goToSection(index) {
+                if (isScrolling || index < 0 || index >= sections.length) return;
+                
+                isScrolling = true;
+                currentSectionIndex = index;
+                container.style.transform = `translateY(-${index * 100}vh)`;
+                updateActiveNav(index);
+
+                clearTimeout(scrollTimeoutId);
+                scrollTimeoutId = setTimeout(() => {
+                    isScrolling = false;
+                }, scrollTimeout + 100); // Add a small buffer
+            }
+            
+            window.addEventListener('wheel', event => {
+                if (isScrolling) return;
+                const scrollDirection = event.deltaY > 0 ? 1 : -1;
+                goToSection(currentSectionIndex + scrollDirection);
+            }, { passive: true });
+
+            window.addEventListener('keydown', event => {
+                if (isScrolling) return;
+                if (event.key === 'ArrowDown') {
+                    goToSection(currentSectionIndex + 1);
+                } else if (event.key === 'ArrowUp') {
+                    goToSection(currentSectionIndex - 1);
+                }
+            });
+            
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetSection = document.querySelector(targetId);
+                    if (targetSection) {
+                        const index = Array.from(sections).indexOf(targetSection);
+                        goToSection(index);
+                    }
+                    if(!mobileMenu.classList.contains('hidden')){
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Initial state
+            goToSection(0);
+
+
+            // --- Custom Cursor ---
+            const cursorDot = document.querySelector("#cursor-dot");
+            const cursorOutline = document.querySelector("#cursor-outline");
+            window.addEventListener("mousemove", function (e) {
+                const posX = e.clientX;
+                const posY = e.clientY;
+                cursorDot.style.left = `${posX}px`;
+                cursorDot.style.top = `${posY}px`;
+                cursorOutline.style.left = `${posX}px`;
+                cursorOutline.style.top = `${posY}px`;
+            });
+            document.querySelectorAll('a, button, .service-card, .flip-card, .team-card, .side-dot').forEach(el => {
+                el.addEventListener('mouseover', () => cursorOutline.classList.add('hover'));
+                el.addEventListener('mouseout', () => cursorOutline.classList.remove('hover'));
+            });
+
+            // --- Particle JS in Hero Section ---
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+            let particlesArray;
+            
+            class Particle {
+                constructor(x, y, dX, dY, s, c) { this.x=x;this.y=y;this.directionX=dX;this.directionY=dY;this.size=s;this.color=c;}
+                draw() { ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2,false); ctx.fillStyle='rgba(59,130,246,0.5)'; ctx.fill(); }
+                update() {
+                    if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                    if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+                    this.x += this.directionX; this.y += this.directionY; this.draw();
+                }
+            }
+
+            function initParticles() {
+                particlesArray = [];
+                let num = (canvas.height * canvas.width) / 20000; // Reduced density for performance
+                for (let i = 0; i < num; i++) {
+                    let s = (Math.random()*2)+1, x = (Math.random()*((innerWidth-s*2)-(s*2))+s*2), y = (Math.random()*((innerHeight-s*2)-(s*2))+s*2);
+                    let dX = (Math.random()*.4)-.2, dY = (Math.random()*.4)-.2;
+                    particlesArray.push(new Particle(x, y, dX, dY, s, '#8C959D'));
+                }
+            }
+
+            function animateParticles() {
+                requestAnimationFrame(animateParticles);
+                ctx.clearRect(0,0,innerWidth,innerHeight);
+                for (let i=0; i < particlesArray.length; i++) particlesArray[i].update();
+            }
+            
+            window.addEventListener('resize', () => { canvas.width=innerWidth; canvas.height=canvas.parentElement.offsetHeight; initParticles(); });
+            initParticles();
+            animateParticles();
+            
+            // --- Infinite Logo Scroller ---
+            const scroller = document.querySelector('.logo-scroller-inner');
+            if (scroller) {
+                const scrollerContent = Array.from(scroller.children);
+                scrollerContent.forEach(item => {
+                    const duplicatedItem = item.cloneNode(true);
+                    duplicatedItem.setAttribute('aria-hidden', true);
+                    scroller.appendChild(duplicatedItem);
+                });
+            }
+
+
+            const header = document.getElementById('header');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            // --- Mobile Menu Toggle ---
+            mobileMenuButton.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            
+            // --- Testimonial Slider ---
+            const slides = document.querySelectorAll('.testimonial-slide');
+            const dotsContainer = document.querySelector('.testimonial-dots');
+            let currentSlide = 0;
+            let slideInterval;
+
+            function showSlide(index) {
+                slides.forEach((slide, i) => {
+                    slide.classList.remove('active');
+                    if (dotsContainer && dotsContainer.children[i]) dotsContainer.children[i].classList.remove('active');
+                });
+                if(slides[index]) slides[index].classList.add('active');
+                if (dotsContainer && dotsContainer.children[index]) dotsContainer.children[index].classList.add('active');
+                currentSlide = index;
+            }
+
+            function nextSlide() { showSlide((currentSlide + 1) % slides.length); }
+            
+            if(slides.length > 0) {
+                slides.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.classList.add('dot','w-3','h-3','bg-gray-300','rounded-full','hover:bg-gray-400');
+                    dot.addEventListener('click', () => { showSlide(i); clearInterval(slideInterval); slideInterval=setInterval(nextSlide, 8000); });
+                    if(dotsContainer) dotsContainer.appendChild(dot);
+                });
+                showSlide(0);
+                slideInterval = setInterval(nextSlide, 5000);
+            }
+
+            // --- Contact Form Validation ---
+            const contactForm = document.getElementById('contact-form');
+            const successMessage = document.getElementById('form-success-message');
+
+            if(contactForm) {
+                contactForm.addEventListener('submit', function(event) {
+                    event.preventDefault();
+                    successMessage.classList.remove('hidden');
+                    contactForm.reset();
+                    setTimeout(() => successMessage.classList.add('hidden'), 4000);
+                });
+            }
+            
+            // --- Count-Up Animation ---
+            let countersAnimated = false;
+            function animateCounters() {
+                if (countersAnimated) return;
+                countersAnimated = true;
+                const counters = document.querySelectorAll('[data-count]');
+                counters.forEach(counter => {
+                    const target = +counter.getAttribute('data-count');
+                    let current = 0;
+                    const increment = target / 100;
+                    const updateCounter = () => {
+                        current += increment;
+                        if (current < target) {
+                            counter.innerText = Math.ceil(current) + '%';
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            counter.innerText = target + '%';
+                        }
+                    };
+                    updateCounter();
+                });
+            }
+
+        });
+    </script>
+
+</body>
+</html>
